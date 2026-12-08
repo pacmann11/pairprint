@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PairPrint · Face similarity scan</title>
+<meta name="description" content="How alike are your faces? On-device facial analysis compares 12 features of two faces.">
+<meta name="theme-color" content="#05070d">
+<link rel="icon" href="img/favicon-64.png" type="image/png">
+<link rel="apple-touch-icon" href="img/apple-touch-icon.png">
+<link rel="preload" href="img/logo.webp" as="image">
+<link rel="stylesheet" href="css/app.css?v=202612082246">
+<script>
+// Platform loader: Telegram, MAX or VK is read from the launch URL; only that platform's bridge script is loaded.
+// js/platform.js waits for window.__bridge (with a timeout), so a slow or blocked script never stops the app.
+(function () {
+  var h = location.hash, q = location.search, p = 'web', tgs = '', mxs = '';
+  try { tgs = sessionStorage.getItem('__telegram__initParams') || ''; mxs = sessionStorage.getItem('WebAppData') || ''; } catch (e) {}
+  if (/[#&]tgWebAppData=/.test(h) || window.TelegramWebviewProxy || /tgWebAppData/.test(tgs)) p = 'tg';
+  else if (/[?&]vk_app_id=/.test(q) && /[?&]sign=/.test(q)) p = 'vk';
+  else if (/[#&]WebAppData=/.test(h) || mxs) p = 'max';
+  window.__plat = p;
+  var src = { tg: ['https://telegram.org/js/telegram-web-app.js?59'], max: ['https://st.max.ru/js/max-web-app.js'],
+    vk: ['vendor/vk-bridge-3.0.2.min.js', 'https://cdn.jsdelivr.net/npm/@vkontakte/vk-bridge@3.0.2/dist/browser.min.js'] }[p];
+  if (!src) return;
+  window.__bridge = new Promise(function (done) {
+    (function load(i) {
+      if (i >= src.length) return done(false);
+      var s = document.createElement('script'); s.src = src[i]; s.async = true;
+      s.onload = function () { done(true); }; s.onerror = function () { load(i + 1); };
+      document.head.appendChild(s);
+    })(0);
+  });
+})();
+</script>
+<script type="module" src="js/main.js?v=202612082246"></script>
+</head>
+<body>
+<div id="bg" aria-hidden="true"></div>
+
+<!-- 1. Intro -->
+<section class="screen is-active" id="s-intro">
+  <div class="intro-visual">
+    <div class="intro-logo" aria-hidden="true"><img src="img/logo.webp" alt="" width="360" height="360"><i class="scan"></i></div>
+    <div class="intro-chip"><span class="dot"></span><span data-i18n="chip">478-point facial mapping</span></div>
+    <div class="lang-switch" role="group" aria-label="Language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="ru">RU</button></div>
+  </div>
+  <div class="intro-copy">
+    <p class="eyebrow" data-i18n="eyebrow">PairPrint · Face similarity</p>
+    <h1 data-i18n-html="h1">How alike are<br>your faces?</h1>
+    <p class="lead" data-i18n="lead"></p>
+    <div class="myth"><span class="myth-ic"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M6 1h4M7 1v4.5L2.8 12.6A1.6 1.6 0 0 0 4.2 15h7.6a1.6 1.6 0 0 0 1.4-2.4L9 5.5V1" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg></span><div><p class="myth-a" data-i18n="myth1"></p><p class="myth-b" data-i18n="myth2"></p><p class="myth-src" data-i18n="mythSrc"></p></div></div>
+  </div>
+
+  <section class="intro-sec">
+    <h3 class="sec-h" data-i18n="whyH"></h3>
+    <ul class="why">
+      <li><span class="why-n">1</span><div><b data-i18n="why1t"></b><p data-i18n="why1d"></p></div></li>
+      <li><span class="why-n">2</span><div><b data-i18n="why2t"></b><p data-i18n="why2d"></p></div></li>
+      <li><span class="why-n">3</span><div><b data-i18n="why3t"></b><p data-i18n="why3d"></p></div></li>
+      <li><span class="why-n">4</span><div><b data-i18n="why4t"></b><p data-i18n="why4d"></p></div></li>
+    </ul>
+    <p class="why-src" data-i18n="whySrc"></p>
+  </section>
+
+  <section class="intro-sec">
+    <h3 class="sec-h" data-i18n="youGet"></h3>
+    <div class="get-grid">
+      <div class="get"><span class="get-ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M12 3.5a8.5 8.5 0 0 1 8.5 8.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></span><b data-i18n="get1t"></b><p data-i18n="get1d"></p></div>
+      <div class="get"><span class="get-ic"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.3-7-9.4A4 4 0 0 1 12 8a4 4 0 0 1 7 2.6C19 15.7 12 20 12 20Z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></svg></span><b data-i18n="get2t"></b><p data-i18n="get2d"></p></div>
+      <div class="get"><span class="get-ic"><svg viewBox="0 0 24 24"><path d="M4 7h10M4 12h16M4 17h7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><circle cx="17" cy="7" r="2" fill="currentColor"/><circle cx="14" cy="17" r="2" fill="currentColor"/></svg></span><b data-i18n="get3t"></b><p data-i18n="get3d"></p></div>
+      <div class="get"><span class="get-ic"><svg viewBox="0 0 24 24"><path d="M12 3v18" stroke="currentColor" stroke-width="1.6" stroke-dasharray="2 2.4"/><path d="M9 6c-3 1-4.5 3.5-4.5 6.5S6 18 9 18M15 6c3 1 4.5 3.5 4.5 6.5S18 18 15 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg></span><b data-i18n="get4t"></b><p data-i18n="get4d"></p></div>
+    </div>
+  </section>
+
+  <section class="intro-sec">
+    <h3 class="sec-h" data-i18n="sample"></h3>
+    <div class="sample">
+      <span class="sample-tag" data-i18n="sampleTag"></span>
+      <div class="sample-top">
+        <div class="ring ring-sm"><svg viewBox="0 0 120 120"><defs><linearGradient id="rgs" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#46e0ff"/><stop offset="1" stop-color="#9a86ff"/></linearGradient></defs><circle class="track" cx="60" cy="60" r="50" fill="none" stroke-width="10"/><circle cx="60" cy="60" r="50" fill="none" stroke-width="10" stroke="url(#rgs)" stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="44.0"/></svg><div class="ring-num">86<small>%</small></div></div>
+        <div><b data-i18n="d_captain"></b><p data-i18n="sampleSub"></p></div>
+      </div>
+      <div class="sample-imps">
+        <div><small data-i18n="you"></small><b data-i18n="ar_warm"></b></div>
+        <div><small data-i18n="partner"></small><b data-i18n="ar_decisive"></b></div>
+      </div>
+      <div class="sample-duel"><span data-i18n="duelLeader"></span><b data-i18n="partner"></b></div>
+    </div>
+  </section>
+
+  <section class="intro-sec">
+    <h3 class="sec-h" data-i18n="how"></h3>
+    <ol class="steps"><li data-i18n-html="howS1"></li><li data-i18n-html="howS2"></li><li data-i18n-html="howS3"></li></ol>
+  </section>
+
+  <section class="intro-sec">
+    <h3 class="sec-h" data-i18n="forWho"></h3>
+    <div class="chips"><span data-i18n="fw1"></span><span data-i18n="fw2"></span><span data-i18n="fw3"></span><span data-i18n="fw4"></span></div>
+  </section>
+
+  <div class="trust">
+    <span><svg viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="7.5" rx="1.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M5.3 7V5a2.7 2.7 0 0 1 5.4 0v2" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><em data-i18n="tr1"></em></span><span><svg viewBox="0 0 16 16"><circle cx="8" cy="5.5" r="2.6" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M3 14c.6-2.6 2.6-4 5-4s4.4 1.4 5 4" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M2 2l12 12" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg><em data-i18n="tr2"></em></span><span><svg viewBox="0 0 16 16"><rect x="2.5" y="6" width="11" height="8" rx="1.4" fill="none" stroke="currentColor" stroke-width="1.3"/><path d="M8 6v8M2.5 9h11M8 6C6 6 4.6 5 5 3.6 5.5 2 7.4 3.4 8 6Zm0 0c2 0 3.4-1 3-2.4C10.5 2 8.6 3.4 8 6Z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg><em data-i18n="tr3"></em></span>
+  </div>
+  <p class="fineprint"><span data-i18n="fine">Photos are analysed on your device and never uploaded. For entertainment ·</span>&nbsp;<a href="terms.html" id="lnk-terms" class="js-terms" data-i18n="terms">Terms</a></p>
+  <p class="fineprint dh-req hidden" id="seller2"></p>
+
+  <div class="intro-actions">
+    <button class="btn btn-primary" id="btn-start" type="button" data-i18n="start">Start face scan</button>
+    <p class="cta-sub" data-i18n="ctaSub"></p>
+    <button class="btn btn-ghost hidden js-last" id="btn-last" type="button">Open my last report</button>
+  </div>
+</section>
+
+<!-- 2. Upload -->
+<section class="screen" id="s-upload">
+  <header class="topbar">
+    <div class="direct-hook">
+      <div class="dh-top"><p class="eyebrow" data-i18n="eyebrow">PairPrint · Couple test</p><div class="lang-switch lang-inline" role="group" aria-label="Language"><button type="button" data-lang="en">EN</button><button type="button" data-lang="ru">RU</button></div></div>
+      <h1 class="dh-title" data-i18n-html="h1">What kind of<br>couple are you?</h1>
+      <p class="dh-sub" data-i18n="dhSub"></p>
+      <button class="btn btn-ghost hidden js-last" id="btn-last2" type="button">Open my last report</button>
+    </div>
+    <p class="eyebrow step-eyebrow" data-i18n="step1">Step 1 of 2</p>
+    <h2 data-i18n="addTwo">Add two face photos</h2>
+  </header>
+  <label class="consent consent-top"><input type="checkbox" id="consent"><span class="box"></span><span data-i18n="consent">Both people are adults and agreed to have their photos analysed.</span></label>
+  <div class="slots">
+    <label class="slot" data-who="a" id="slot-a">
+      <input type="file" accept="image/*" id="file-a">
+      <span class="slot-tag" data-i18n="you">You</span>
+      <span class="slot-empty">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 7c-7 0-11.5 5.3-11.5 12.8 0 4.6 1.4 8.6 3.6 11.4 2 2.5 4.8 4.3 7.9 4.3s5.9-1.8 7.9-4.3c2.2-2.8 3.6-6.8 3.6-11.4C35.5 12.3 31 7 24 7Z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 42c2.6-4.4 8.7-6.6 16-6.6S37.4 37.6 40 42" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M24 15v8M20 19h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <b data-i18n="yourPhoto">Your photo</b><small data-i18n="tap">Tap to choose</small>
+      </span>
+      <span class="slot-photo"><img alt=""><i class="br tl"></i><i class="br tr"></i><i class="br bl"></i><i class="br bm"></i></span>
+      <span class="slot-status"></span>
+    </label>
+    <label class="slot" data-who="b" id="slot-b">
+      <input type="file" accept="image/*" id="file-b">
+      <span class="slot-tag" data-i18n="partner">Partner</span>
+      <span class="slot-empty">
+        <svg viewBox="0 0 48 48" aria-hidden="true"><path d="M24 7c-7 0-11.5 5.3-11.5 12.8 0 4.6 1.4 8.6 3.6 11.4 2 2.5 4.8 4.3 7.9 4.3s5.9-1.8 7.9-4.3c2.2-2.8 3.6-6.8 3.6-11.4C35.5 12.3 31 7 24 7Z" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M8 42c2.6-4.4 8.7-6.6 16-6.6S37.4 37.6 40 42" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M24 15v8M20 19h8" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        <b data-i18n="partnerPhoto">Partner's photo</b><small data-i18n="tap">Tap to choose</small>
+      </span>
+      <span class="slot-photo"><img alt=""><i class="br tl"></i><i class="br tr"></i><i class="br bl"></i><i class="br bm"></i></span>
+      <span class="slot-status"></span>
+    </label>
+  </div>
+  <ul class="tips">
+    <li><i></i><span data-i18n="tip1">Face the camera straight on</span></li>
+    <li><i></i><span data-i18n="tip2">Neutral expression, even light</span></li>
+    <li><i></i><span data-i18n="tip3">No sunglasses, hair off the face</span></li>
+    <li><i></i><span data-i18n="tip4">One face per photo</span></li>
+  </ul>
+  <div class="measures">
+    <p class="measures-h" data-i18n="measured">12 features measured</p>
+    <div class="chips"><span data-i18n="g_shape">Face shape</span><span data-i18n="g_eyes">Eye shape</span><span data-i18n="g_spacing">Eye spacing</span><span data-i18n="g_brows">Eyebrows</span><span data-i18n="g_nose">Nose</span><span data-i18n="g_lips">Lips</span><span data-i18n="g_cheeks">Cheekbones</span><span data-i18n="g_jaw">Jawline</span><span data-i18n="g_chin">Chin</span><span data-i18n="g_ears">Ear line</span><span data-i18n="g_thirds">Facial thirds</span><span data-i18n="g_sym">Symmetry</span></div>
+  </div>
+  <div class="upload-bottom">
+    <button class="btn btn-primary" id="btn-analyse" type="button" disabled data-i18n="analyse">Analyse faces</button>
+    <p class="engine" id="engine"><span class="engine-bar"><i></i></span><span class="engine-text">Preparing analysis engine…</span></p>
+    <p class="dh-fine"><span data-i18n="dhFine"></span> <a href="#" id="lnk-how" data-i18n="dhHow">How it works</a> · <a href="terms.html" class="js-terms" data-i18n="terms">Terms</a></p>
+    <p class="dh-fine dh-req hidden" id="seller"></p>
+  </div>
+</section>
+
+<!-- 3. Scan -->
+<section class="screen" id="s-scan">
+  <div class="scan-stage">
+    <canvas id="scan-canvas"></canvas>
+    <div class="scan-hud-top">
+      <span class="who" id="scan-who">Subject A · You</span>
+      <span class="rec"><i></i><span data-i18n="analysing">Analysing</span></span>
+    </div>
+  </div>
+  <div class="scan-panel">
+    <div class="scan-step">
+      <span class="step-no" id="step-no">01/13</span>
+      <h3 id="step-title">Locating face</h3>
+    </div>
+    <div class="progress"><i id="scan-progress"></i></div>
+    <ol class="readout" id="readout"></ol>
+  </div>
+</section>
+
+<!-- 4. Result -->
+<section class="screen" id="s-result">
+  <div class="result" id="result"></div>
+</section>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
