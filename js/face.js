@@ -28,19 +28,49 @@ async function fetchWithProgress(url, total, onBytes) {
   return out;
 }
 
+// Phones drop long downloads (switching cell towers, the app sent to the background, VK/MAX in-app browsers).
+// 08.12: 17 of 81 site visitors saw «network error» / «Load failed» and nothing tried again.
+// So each file gets TRIES attempts; between attempts we wait until the page is on screen again.
+// The final error says how many attempts ran and whether the page was hidden when the first one broke.
+const TRIES = 3;
+const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+function whenVisible() {
+  if (document.visibilityState !== 'hidden') return Promise.resolve();
+  return new Promise(resolve => {
+    const on = () => { if (document.visibilityState === 'hidden') return; document.removeEventListener('visibilitychange', on); resolve(); };
+    document.addEventListener('visibilitychange', on);
+  });
+}
+async function fetchWithRetry(url, total, onBytes) {
+  let first = '';
+  for (let n = 1; ; n++) {
+    let got = 0;
+    try {
+      return await fetchWithProgress(url, total, (b) => { got += b; onBytes(b); });
+    } catch (err) {
+      if (got) onBytes(-got); // this attempt's bytes are thrown away: the bar goes back
+      if (!first) first = document.visibilityState === 'hidden' ? 'hidden' : 'visible';
+      const msg = String((err && err.message) || err);
+      if (n >= TRIES || /^HTTP 4/.test(msg)) throw new Error(`${msg} · try ${n} · ${first}`);
+      await sleep(700 * n);
+      await whenVisible();
+    }
+  }
+}
+
 export function loadEngine(onProgress) {
   if (onProgress) { listeners.add(onProgress); onProgress(engineState.progress); }
   if (enginePromise) return enginePromise;
   const emit = (p) => listeners.forEach(fn => { try { fn(p); } catch (_) {} });
   enginePromise = (async () => {
     let loaded = 0; const total = SIZES.wasm + SIZES.model;
-    const bump = (n) => { loaded += n; engineState.progress = Math.min(0.97, loaded / total); emit(engineState.progress); };
+    const bump = (n) => { loaded += n; engineState.progress = Math.max(0, Math.min(0.97, loaded / total)); emit(engineState.progress); };
     const modP = import(VENDOR + 'vision_bundle.mjs');
     // Warm the HTTP cache for the wasm (MediaPipe fetches it again itself) and read the model ourselves.
     const [mod, wasm, model] = await Promise.all([
       modP,
-      fetchWithProgress(VENDOR + 'vision_wasm_internal.wasm', SIZES.wasm, bump).catch(() => null),
-      fetchWithProgress(MODEL_URL, SIZES.model, bump),
+      fetchWithRetry(VENDOR + 'vision_wasm_internal.wasm', SIZES.wasm, bump).catch(() => null),
+      fetchWithRetry(MODEL_URL, SIZES.model, bump),
     ]);
     mpModule = mod;
     const { FaceLandmarker } = mod;
